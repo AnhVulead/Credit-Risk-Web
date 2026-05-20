@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreditSense — Hệ thống Chấm điểm Tín dụng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────────────────── */
+:root {
+  --ink:       #0f1117;
+  --ink2:      #3a3d4a;
+  --ink3:      #6b7080;
+  --bg:        #f5f4f0;
+  --bg2:       #eceae4;
+  --bg3:       #e2dfd7;
+  --white:     #fdfcf9;
+  --accent:    #1a3a5c;
+  --accent2:   #2563a8;
+  --border:    #d4d0c8;
+  --radius:    10px;
+  --shadow:    0 2px 16px rgba(15,17,23,.07);
+  --shadow-lg: 0 8px 40px rgba(15,17,23,.12);
+  --font-head: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --g-A: #22c55e; --g-B: #84cc16; --g-C: #f59e0b; --g-D: #f97316; --g-E: #ef4444;
+}
+
+/* ─── BASE ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ─── NAV ────────────────────────────────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--accent);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 56px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.08);
+}
+.nav-brand { font-family: var(--font-head); font-size: 1.3rem; color: #fff; letter-spacing: .01em; }
+.nav-brand span { color: #7db8f7; font-style: italic; }
+.nav-tabs { display: flex; gap: 2px; }
+.nav-tab {
+  padding: 6px 18px; border-radius: 6px;
+  color: rgba(255,255,255,.65); cursor: pointer;
+  font-size: 13px; font-weight: 500; transition: all .15s;
+  border: none; background: none;
+}
+.nav-tab:hover { color: #fff; background: rgba(255,255,255,.1); }
+.nav-tab.active { color: #fff; background: rgba(255,255,255,.18); }
+
+/* ─── PAGES ──────────────────────────────────────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── HERO ───────────────────────────────────────────────────────────── */
+.hero {
+  background: var(--accent);
+  padding: 3rem 2rem 2.5rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.hero-inner { max-width: 900px; margin: 0 auto; }
+.hero h1 { font-family: var(--font-head); font-size: 2.2rem; color: #fff; line-height: 1.2; margin-bottom: .6rem; }
+.hero h1 em { color: #7db8f7; font-style: italic; }
+.hero p { color: rgba(255,255,255,.65); max-width: 520px; font-size: 14px; }
+.hero-meta { display: flex; gap: 20px; margin-top: 1.2rem; }
+.hero-pill {
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 20px; padding: 3px 12px; color: rgba(255,255,255,.8);
+  font-size: 12px; font-family: var(--font-mono);
+}
+
+/* ─── LAYOUT ─────────────────────────────────────────────────────────── */
+.content { max-width: 960px; margin: 0 auto; padding: 2rem; }
+
+/* ─── FORM SECTIONS ──────────────────────────────────────────────────── */
+.form-section {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.fs-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem 1.2rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+.fs-title { font-size: 13px; font-weight: 500; color: var(--ink2); display: flex; align-items: center; gap: 8px; }
+.fs-badge { font-size: 11px; font-family: var(--font-mono); background: var(--accent); color: #fff; border-radius: 20px; padding: 2px 8px; }
+.fs-chevron { color: var(--ink3); transition: transform .2s; font-size: 12px; }
+.fs-header.collapsed .fs-chevron { transform: rotate(-90deg); }
+.fs-body { padding: 1.2rem; }
+.fs-body.hidden { display: none; }
+
+.form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.form-grid.cols2 { grid-template-columns: repeat(2, 1fr); }
+.form-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.span2 { grid-column: span 2; }
+label { font-size: 11px; font-weight: 500; color: var(--ink3); text-transform: uppercase; letter-spacing: .05em; }
+label .req { color: #ef4444; }
+input[type=number], input[type=text], select {
+  padding: 7px 10px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--white);
+  color: var(--ink); font-family: var(--font-body); font-size: 13px;
+  transition: border-color .15s, box-shadow .15s;
+  width: 100%;
+}
+input:focus, select:focus {
+  outline: none; border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(37,99,168,.12);
+}
+.hint { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+
+/* ─── SUBMIT BAR ──────────────────────────────────────────────────────── */
+.submit-bar {
+  position: sticky; bottom: 0; z-index: 50;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 -4px 20px rgba(15,17,23,.08);
+}
+.btn-score {
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 10px 28px; font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .15s; font-family: var(--font-body);
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-score:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,58,92,.3); }
+.btn-score:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.btn-reset {
+  background: none; border: 1px solid var(--border);
+  color: var(--ink3); border-radius: 8px;
+  padding: 10px 20px; font-size: 13px; cursor: pointer;
+  font-family: var(--font-body); transition: all .15s;
+}
+.btn-reset:hover { border-color: var(--ink3); color: var(--ink); }
+.field-count { font-size: 12px; color: var(--ink3); font-family: var(--font-mono); }
+
+/* ─── RESULT PAGE ─────────────────────────────────────────────────────── */
+#result-content { display: none; }
+.result-header {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.6rem;
+  margin-bottom: 1rem; box-shadow: var(--shadow);
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2rem; align-items: center;
+}
+.score-ring {
+  width: 110px; height: 110px; border-radius: 50%;
+  border: 5px solid; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.score-ring .sr-num { font-size: 1.8rem; font-weight: 500; font-family: var(--font-mono); }
+.score-ring .sr-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.result-info h2 { font-family: var(--font-head); font-size: 1.5rem; margin-bottom: .3rem; }
+.result-info .grade-pill {
+  display: inline-block; padding: 3px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; color: #fff; margin-bottom: .5rem;
+}
+.result-info .pd-line { font-size: 13px; color: var(--ink3); font-family: var(--font-mono); }
+.decision-box {
+  text-align: center; padding: 1rem 1.4rem;
+  border-radius: var(--radius); border: 1.5px solid;
+  min-width: 160px;
+}
+.decision-box .db-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; opacity: .7; margin-bottom: .3rem; }
+.decision-box .db-text { font-size: .95rem; font-weight: 500; font-family: var(--font-head); }
+.decision-box .db-sub { font-size: 11px; opacity: .8; margin-top: .2rem; }
+
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+
+.shap-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow);
+}
+.shap-card h3 { font-size: 12px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--ink3); margin-bottom: 1rem; }
+.shap-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.shap-bar-wrap { flex: 1; height: 6px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.shap-bar { height: 100%; border-radius: 3px; transition: width .6s ease; }
+.shap-name { font-size: 12px; color: var(--ink2); min-width: 140px; max-width: 140px; font-weight: 500; }
+.shap-val { font-size: 11px; font-family: var(--font-mono); color: var(--ink3); min-width: 48px; text-align: right; }
+
+.reason-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+.reason-card h3 { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-bottom: .7rem; }
+.reason-card p { font-size: 13px; color: var(--ink2); line-height: 1.7; }
+.action-pill {
+  margin-top: .8rem; display: inline-block;
+  padding: 5px 14px; border-radius: 6px;
+  font-size: 12px; font-weight: 500;
+}
+
+/* ─── DASHBOARD ───────────────────────────────────────────────────────── */
+.dash-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.2rem; }
+.kpi-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.1rem 1.2rem; box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-bottom: .3rem; }
+.kpi-val { font-size: 2rem; font-weight: 300; font-family: var(--font-mono); color: var(--ink); }
+.kpi-sub { font-size: 11px; color: var(--ink3); margin-top: .2rem; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.chart-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.2rem; box-shadow: var(--shadow);
+}
+.chart-card h3 { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin-bottom: 1rem; }
+
+.grade-bars { display: flex; flex-direction: column; gap: 8px; }
+.grade-row { display: flex; align-items: center; gap: 10px; }
+.grade-letter { font-size: 13px; font-weight: 500; width: 16px; font-family: var(--font-mono); }
+.grade-bar-wrap { flex: 1; height: 18px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+.grade-bar { height: 100%; border-radius: 4px; transition: width .8s ease; display: flex; align-items: center; padding-left: 8px; }
+.grade-bar span { font-size: 11px; color: #fff; font-weight: 500; }
+.grade-count { font-size: 12px; font-family: var(--font-mono); color: var(--ink3); min-width: 30px; text-align: right; }
+
+.decision-donut { display: flex; align-items: center; gap: 1.5rem; }
+.donut-wrap { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.donut-svg { transform: rotate(-90deg); }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-pct { font-size: 1.2rem; font-weight: 500; font-family: var(--font-mono); }
+.donut-text { font-size: 9px; color: var(--ink3); }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.dl-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.dl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+.pd-sparkline { height: 80px; position: relative; overflow: hidden; }
+.pd-sparkline svg { width: 100%; height: 100%; }
+
+.recent-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.recent-table th { font-size: 11px; font-weight: 500; color: var(--ink3); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .04em; }
+.recent-table td { padding: 7px 8px; border-bottom: 1px solid var(--bg2); color: var(--ink2); font-family: var(--font-mono); font-size: 11px; }
+.recent-table tr:last-child td { border-bottom: none; }
+
+.empty-state { text-align: center; padding: 3rem; color: var(--ink3); }
+.empty-state .es-icon { font-size: 2.5rem; margin-bottom: .8rem; opacity: .4; }
+.empty-state p { font-size: 13px; }
+
+/* ─── TOAST ──────────────────────────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+  background: var(--ink); color: #fff;
+  padding: 10px 18px; border-radius: 8px;
+  font-size: 13px; box-shadow: var(--shadow-lg);
+  transform: translateY(20px); opacity: 0;
+  transition: all .3s; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── LOADING SPINNER ─────────────────────────────────────────────────── */
+.spinner {
+  width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.3);
+  border-top-color: #fff; border-radius: 50%;
+  animation: spin .7s linear infinite; display: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── MISC ────────────────────────────────────────────────────────────── */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--ink3); cursor: pointer;
+  border: none; background: none; padding: 0; margin-bottom: 1.2rem;
+  font-family: var(--font-body); transition: color .15s;
+}
+.back-btn:hover { color: var(--ink); }
+.tag-mono { font-family: var(--font-mono); font-size: 11px; background: var(--bg2); border-radius: 4px; padding: 1px 6px; }
+
+@media (max-width: 700px) {
+  .form-grid, .form-grid.cols4 { grid-template-columns: 1fr 1fr; }
+  .result-header { grid-template-columns: 1fr; }
+  .result-grid, .dash-grid, .dash-kpi { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Credit<span>Sense</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('form')">Chấm điểm</button>
+    <button class="nav-tab" onclick="showPage('result')">Kết quả</button>
+    <button class="nav-tab" onclick="showPage('dashboard'); loadDashboard()">Dashboard</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  PAGE: FORM                                                           -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-form" class="page active">
+  <div class="hero">
+    <div class="hero-inner">
+      <h1>Đánh giá <em>Rủi ro</em> Tín dụng</h1>
+      <p>Nhập đầy đủ thông tin hồ sơ vay. Hệ thống sẽ tự động tính toán các chỉ số phái sinh và xuất ra điểm rủi ro, PD, giải thích SHAP và khuyến nghị quyết định.</p>
+      <div class="hero-meta">
+        <span class="hero-pill">XGBoost + Isotonic Calibration</span>
+        <span class="hero-pill">46 raw features → 70+ engineered</span>
+        <span class="hero-pill">SHAP explanation</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+  <form id="loan-form">
+
+    <!-- SECTION 1: Loan Info -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title">
+          <span>💼</span> Thông tin Khoản vay
+          <span class="fs-badge">4 fields</span>
+        </div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field">
+            <label>Số tiền vay (USD) <span class="req">*</span></label>
+            <input type="number" name="loan_amnt" value="15000" min="500" max="40000" required>
+          </div>
+          <div class="field">
+            <label>Kỳ hạn <span class="req">*</span></label>
+            <select name="term">
+              <option value="36 months">36 tháng</option>
+              <option value="60 months">60 tháng</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Mục đích vay <span class="req">*</span></label>
+            <select name="purpose">
+              <option value="debt_consolidation">Tái cơ cấu nợ</option>
+              <option value="credit_card">Thẻ tín dụng</option>
+              <option value="home_improvement">Cải tạo nhà</option>
+              <option value="other">Khác</option>
+              <option value="major_purchase">Mua sắm lớn</option>
+              <option value="small_business">Kinh doanh nhỏ</option>
+              <option value="car">Mua xe</option>
+              <option value="medical">Y tế</option>
+              <option value="moving">Di chuyển</option>
+              <option value="vacation">Du lịch</option>
+              <option value="house">Nhà ở</option>
+              <option value="wedding">Đám cưới</option>
+              <option value="educational">Giáo dục</option>
+              <option value="renewable_energy">Năng lượng tái tạo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Trạng thái niêm yết</label>
+            <select name="initial_list_status">
+              <option value="w">w (Whole)</option>
+              <option value="f">f (Fractional)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Borrower Profile -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>👤</span> Hồ sơ Người vay <span class="fs-badge">5 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>Thu nhập hàng năm (USD) <span class="req">*</span></label>
+            <input type="number" name="annual_inc" value="65000" min="0" required>
+          </div>
+          <div class="field">
+            <label>DTI — Tỷ lệ nợ/thu nhập (%)</label>
+            <input type="number" name="dti" value="18.5" min="0" max="100" step="0.1">
+            <span class="hint">Debt-to-Income ratio. Để trống nếu không có.</span>
+          </div>
+          <div class="field">
+            <label>Xác minh thu nhập <span class="req">*</span></label>
+            <select name="verification_status">
+              <option value="Verified">Đã xác minh (Verified)</option>
+              <option value="Source Verified">Xác minh nguồn</option>
+              <option value="Not Verified">Chưa xác minh</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Thời gian làm việc <span class="req">*</span></label>
+            <select name="emp_length">
+              <option value="< 1 year">&lt; 1 năm</option>
+              <option value="1 year">1 năm</option>
+              <option value="2 years">2 năm</option>
+              <option value="3 years">3 năm</option>
+              <option value="4 years">4 năm</option>
+              <option value="5 years" selected>5 năm</option>
+              <option value="6 years">6 năm</option>
+              <option value="7 years">7 năm</option>
+              <option value="8 years">8 năm</option>
+              <option value="9 years">9 năm</option>
+              <option value="10+ years">10+ năm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tình trạng nhà ở <span class="req">*</span></label>
+            <select name="home_ownership">
+              <option value="RENT" selected>Thuê</option>
+              <option value="MORTGAGE">Thế chấp</option>
+              <option value="OWN">Sở hữu</option>
+              <option value="OTHER">Khác</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: FICO -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>📊</span> Điểm FICO <span class="fs-badge">2 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field">
+            <label>FICO thấp nhất <span class="req">*</span></label>
+            <input type="number" name="fico_range_low" value="700" min="300" max="850" required>
+          </div>
+          <div class="field">
+            <label>FICO cao nhất <span class="req">*</span></label>
+            <input type="number" name="fico_range_high" value="704" min="300" max="850" required>
+          </div>
+          <div class="field">
+            <label>Lịch sử tín dụng từ <span class="req">*</span></label>
+            <input type="text" name="earliest_cr_line" value="Jan-2010" placeholder="Jan-2010">
+            <span class="hint">Định dạng: Tháng-Năm (vd: Mar-2005)</span>
+          </div>
+          <div class="field">
+            <label>Tháng từ khi mở tài khoản trả góp cũ nhất</label>
+            <input type="number" name="mo_sin_old_il_acct" value="84" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Revolving Credit -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>💳</span> Tín dụng Quay vòng & Thẻ ngân hàng <span class="fs-badge">8 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field">
+            <label>Sử dụng tín dụng quay vòng (%)</label>
+            <input type="number" name="revol_util" value="42.0" min="0" max="100" step="0.1">
+          </div>
+          <div class="field">
+            <label>Dư nợ quay vòng (USD) <span class="req">*</span></label>
+            <input type="number" name="revol_bal" value="8000" min="0" required>
+          </div>
+          <div class="field">
+            <label>Hạn mức quay vòng tổng (USD) <span class="req">*</span></label>
+            <input type="number" name="total_rev_hi_lim" value="20000" min="0" required>
+          </div>
+          <div class="field">
+            <label>Hạn mức tín dụng tổng (USD) <span class="req">*</span></label>
+            <input type="number" name="tot_hi_cred_lim" value="50000" min="0" required>
+          </div>
+          <div class="field">
+            <label>Tín dụng thẻ khả dụng (USD)</label>
+            <input type="number" name="bc_open_to_buy" value="3000" min="0">
+          </div>
+          <div class="field">
+            <label>Hạn mức thẻ tổng (USD)</label>
+            <input type="number" name="total_bc_limit" value="12000" min="0">
+          </div>
+          <div class="field">
+            <label>Sử dụng thẻ ngân hàng (%)</label>
+            <input type="number" name="bc_util" value="55.0" min="0" max="100" step="0.1">
+          </div>
+          <div class="field">
+            <label>% thẻ sử dụng &gt;75%</label>
+            <input type="number" name="percent_bc_gt_75" value="25.0" min="0" max="100" step="0.1">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: Delinquency -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>⚠️</span> Lịch sử Vi phạm & Tra soát <span class="fs-badge">5 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field">
+            <label>Số lần vi phạm 2 năm</label>
+            <input type="number" name="delinq_2yrs" value="0" min="0">
+          </div>
+          <div class="field">
+            <label>Tra soát tín dụng 6 tháng</label>
+            <input type="number" name="inq_last_6mths" value="1" min="0">
+          </div>
+          <div class="field">
+            <label>Tháng kể từ vi phạm gần nhất</label>
+            <input type="number" name="mths_since_last_delinq" placeholder="Để trống nếu chưa vi phạm" min="0">
+            <span class="hint">Để trống nếu chưa bao giờ vi phạm</span>
+          </div>
+          <div class="field">
+            <label>Số dư vi phạm (USD)</label>
+            <input type="number" name="delinq_amnt" value="0" min="0">
+          </div>
+          <div class="field">
+            <label>Tháng từ khi mở tài khoản quay vòng cũ nhất</label>
+            <input type="number" name="mo_sin_old_rev_tl_op" value="120" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: Account Counts -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>🏦</span> Tài khoản & Hồ sơ tín dụng <span class="fs-badge">18 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field"><label>Số tài khoản đang mở <span class="req">*</span></label><input type="number" name="open_acc" value="8" min="0" required></div>
+          <div class="field"><label>Tổng số tài khoản <span class="req">*</span></label><input type="number" name="total_acc" value="14" min="0" required></div>
+          <div class="field"><label>Số tài khoản thế chấp</label><input type="number" name="mort_acc" value="1" min="0"></div>
+          <div class="field"><label>Hồ sơ công khai (phá sản...)</label><input type="number" name="pub_rec" value="0" min="0"></div>
+          <div class="field"><label>Số thẻ đang hoạt động</label><input type="number" name="num_actv_bc_tl" value="3" min="0"></div>
+          <div class="field"><label>Số tài khoản quay vòng đang hoạt động</label><input type="number" name="num_actv_rev_tl" value="5" min="0"></div>
+          <div class="field"><label>TK từng vi phạm 120 ngày+</label><input type="number" name="num_accts_ever_120_pd" value="0" min="0"></div>
+          <div class="field"><label>TK nợ xấu 90+ ngày/24 tháng</label><input type="number" name="num_tl_90g_dpd_24m" value="0" min="0"></div>
+          <div class="field"><label>TK nợ xấu 30 ngày</label><input type="number" name="num_tl_30dpd" value="0" min="0"></div>
+          <div class="field"><label>TK mở trong 12 tháng qua</label><input type="number" name="num_tl_op_past_12m" value="2" min="0"></div>
+          <div class="field"><label>TK mở trong 24 tháng qua</label><input type="number" name="acc_open_past_24mths" value="3" min="0"></div>
+          <div class="field"><label>Phá sản được ghi nhận</label><input type="number" name="pub_rec_bankruptcies" value="0" min="0"></div>
+          <div class="field"><label>Thuế lưu giữ (Tax liens)</label><input type="number" name="tax_liens" value="0" min="0"></div>
+          <div class="field"><label>Số tài khoản thẻ (bc_tl)</label><input type="number" name="num_bc_tl" value="5" min="0"></div>
+          <div class="field"><label>Số tài khoản trả góp (il_tl)</label><input type="number" name="num_il_tl" value="4" min="0"></div>
+          <div class="field"><label>Số TK quay vòng đang mở</label><input type="number" name="num_op_rev_tl" value="6" min="0"></div>
+          <div class="field"><label>Số TK quay vòng</label><input type="number" name="num_rev_accts" value="8" min="0"></div>
+          <div class="field"><label>Số TK quay vòng có dư nợ &gt;0</label><input type="number" name="num_rev_tl_bal_gt_0" value="4" min="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: Ratios & Other -->
+    <div class="form-section">
+      <div class="fs-header" onclick="toggleSection(this)">
+        <div class="fs-title"><span>📐</span> Tỷ lệ & Chỉ số Bổ sung <span class="fs-badge">4 fields</span></div>
+        <span class="fs-chevron">▾</span>
+      </div>
+      <div class="fs-body">
+        <div class="form-grid cols4">
+          <div class="field">
+            <label>% Tradeline không vi phạm</label>
+            <input type="number" name="pct_tl_nvr_dlq" value="95.0" min="0" max="100" step="0.1">
+          </div>
+          <div class="field">
+            <label>Hạn mức tín dụng trả góp (USD)</label>
+            <input type="number" name="total_il_high_credit_limit" value="25000" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </form>
+  </div><!-- /content -->
+
+  <!-- SUBMIT BAR -->
+  <div class="submit-bar">
+    <div>
+      <div class="field-count">46 raw features → 70+ engineered features</div>
+      <div style="font-size:11px;color:var(--ink3);margin-top:2px">API: <span class="tag-mono">POST /score</span></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button type="button" class="btn-reset" onclick="resetForm()">↺ Reset</button>
+      <button type="button" class="btn-score" id="score-btn" onclick="submitScore()">
+        <div class="spinner" id="spinner"></div>
+        <span id="score-btn-text">⚡ Chấm điểm</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  PAGE: RESULT                                                         -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-result" class="page">
+  <div class="content">
+    <button class="back-btn" onclick="showPage('form')">← Quay lại nhập liệu</button>
+
+    <div id="result-empty" style="text-align:center;padding:4rem;color:var(--ink3)">
+      <div style="font-size:2rem;margin-bottom:.8rem">📋</div>
+      <p>Chưa có kết quả. Hãy nhập hồ sơ và nhấn <strong>Chấm điểm</strong>.</p>
+    </div>
+
+    <div id="result-content">
+      <!-- Score Header -->
+      <div class="result-header">
+        <div class="score-ring" id="score-ring">
+          <div class="sr-num" id="res-score">—</div>
+          <div class="sr-label">Risk Score</div>
+        </div>
+        <div class="result-info">
+          <div class="grade-pill" id="res-grade-pill">—</div>
+          <h2 id="res-grade-label">—</h2>
+          <div class="pd-line">
+            PD (Proven): <strong id="res-pd">—%</strong> &nbsp;|&nbsp;
+            Threshold: <strong id="res-thr">—%</strong> &nbsp;|&nbsp;
+            Binary: <strong id="res-binary">—</strong>
+          </div>
+        </div>
+        <div class="decision-box" id="res-decision-box">
+          <div class="db-label">Khuyến nghị</div>
+          <div class="db-text" id="res-decision-vn">—</div>
+          <div class="db-sub" id="res-decision-en">—</div>
+        </div>
+      </div>
+
+      <!-- Reason -->
+      <div class="reason-card">
+        <h3>Lý do & Hành động khuyến nghị</h3>
+        <p id="res-reason">—</p>
+        <div class="action-pill" id="res-action-pill">—</div>
+      </div>
+
+      <!-- SHAP -->
+      <div class="result-grid">
+        <div class="shap-card">
+          <h3>🔺 Yếu tố tăng rủi ro</h3>
+          <div id="shap-increase">
+            <div style="color:var(--ink3);font-size:12px">Đang tải SHAP...</div>
+          </div>
+        </div>
+        <div class="shap-card">
+          <h3>🔻 Yếu tố giảm rủi ro</h3>
+          <div id="shap-decrease">
+            <div style="color:var(--ink3);font-size:12px">Đang tải SHAP...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  PAGE: DASHBOARD                                                      -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="hero" style="padding:1.5rem 2rem">
+    <div class="hero-inner">
+      <h1 style="font-size:1.5rem">Dashboard <em>Tổng hợp</em></h1>
+      <p style="font-size:13px">Thống kê tất cả hồ sơ đã chấm điểm trong phiên làm việc này.</p>
+    </div>
+  </div>
+  <div class="content">
+    <div id="dash-empty" class="empty-state">
+      <div class="es-icon">📊</div>
+      <p>Chưa có dữ liệu. Hãy chấm điểm ít nhất một hồ sơ.</p>
+    </div>
+    <div id="dash-content" style="display:none">
+
+      <!-- KPIs -->
+      <div class="dash-kpi">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng hồ sơ</div>
+          <div class="kpi-val" id="d-total">0</div>
+          <div class="kpi-sub">đã chấm điểm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">PD Trung bình</div>
+          <div class="kpi-val" id="d-avg-pd">0%</div>
+          <div class="kpi-sub">Proven PD calibrated</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Điểm TB</div>
+          <div class="kpi-val" id="d-avg-score">0</div>
+          <div class="kpi-sub">Risk Score (300–850)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tỷ lệ Approve</div>
+          <div class="kpi-val" id="d-approve-rate" style="color:#22c55e">0%</div>
+          <div class="kpi-sub">Auto approve</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Grade distribution -->
+        <div class="chart-card">
+          <h3>Phân bổ Rủi ro (Grade A–E)</h3>
+          <div class="grade-bars" id="dash-grade-bars"></div>
+        </div>
+
+        <!-- Decision donut -->
+        <div class="chart-card">
+          <h3>Phân bổ Quyết định</h3>
+          <div class="decision-donut">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 80 80" id="donut-svg">
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#e2dfd7" stroke-width="10"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#22c55e" stroke-width="10"
+                  stroke-dasharray="0 188" id="donut-approve" style="transition:stroke-dasharray .8s"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#f59e0b" stroke-width="10"
+                  stroke-dasharray="0 188" id="donut-review" style="transition:stroke-dasharray .8s"/>
+                <circle cx="40" cy="40" r="30" fill="none" stroke="#ef4444" stroke-width="10"
+                  stroke-dasharray="0 188" id="donut-reject" style="transition:stroke-dasharray .8s"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-pct" id="d-reject-rate" style="color:#ef4444">0%</div>
+                <div class="donut-text">Reject</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="dl-row"><div class="dl-dot" style="background:#22c55e"></div><span id="dl-approve">Approve: 0</span></div>
+              <div class="dl-row"><div class="dl-dot" style="background:#f59e0b"></div><span id="dl-review">Review: 0</span></div>
+              <div class="dl-row"><div class="dl-dot" style="background:#f97316"></div><span id="dl-decline">Decline: 0</span></div>
+              <div class="dl-row"><div class="dl-dot" style="background:#ef4444"></div><span id="dl-reject">Reject: 0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PD Sparkline -->
+      <div class="chart-card" style="margin-bottom:1rem">
+        <h3>PD Timeline (100 hồ sơ gần nhất)</h3>
+        <div class="pd-sparkline" id="pd-sparkline"></div>
+      </div>
+
+      <!-- Recent table -->
+      <div class="chart-card">
+        <h3>Hồ sơ Gần đây</h3>
+        <table class="recent-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Thời gian</th>
+              <th>PD%</th>
+              <th>Score</th>
+              <th>Grade</th>
+              <th>Quyết định</th>
+              <th>Khoản vay</th>
+              <th>Mục đích</th>
+            </tr>
+          </thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────
+const API = 'http://localhost:8000';
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab')[['form','result','dashboard'].indexOf(name)].classList.add('active');
+}
+
+// ── SECTION TOGGLE ───────────────────────────────────────────────────────
+function toggleSection(header) {
+  const body = header.nextElementSibling;
+  header.classList.toggle('collapsed');
+  body.classList.toggle('hidden');
+}
+
+// ── FORM HELPERS ─────────────────────────────────────────────────────────
+function resetForm() {
+  document.getElementById('loan-form').reset();
+  toast('Form đã được reset');
+}
+
+function getFormData() {
+  const form = document.getElementById('loan-form');
+  const data = {};
+  new FormData(form).forEach((val, key) => {
+    const el = form.elements[key];
+    if (el && el.type === 'number') {
+      data[key] = val === '' ? null : parseFloat(val);
+    } else {
+      data[key] = val === '' ? null : val;
+    }
+  });
+  return data;
+}
+
+// ── SCORE SUBMISSION ─────────────────────────────────────────────────────
+async function submitScore() {
+  const btn = document.getElementById('score-btn');
+  const spinner = document.getElementById('spinner');
+  const btnText = document.getElementById('score-btn-text');
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  btnText.textContent = 'Đang tính toán...';
+
+  try {
+    const payload = getFormData();
+    const res = await fetch(`${API}/score`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.detail || 'Lỗi từ server');
+    }
+
+    const data = await res.json();
+    renderResult(data);
+    showPage('result');
+    toast('Chấm điểm thành công ✓');
+
+  } catch (e) {
+    // Demo mode — simulate result if API not running
+    if (e.message.includes('fetch') || e.message.includes('Failed')) {
+      const demo = makeDemoResult(getFormData());
+      renderResult(demo);
+      showPage('result');
+      toast('⚠ Demo mode — API chưa kết nối');
+    } else {
+      toast('❌ Lỗi: ' + e.message);
+    }
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+    btnText.textContent = '⚡ Chấm điểm';
+  }
+}
+
+// ── DEMO RESULT (khi API chưa chạy) ─────────────────────────────────────
+function makeDemoResult(raw) {
+  const fico = ((raw.fico_range_low || 680) + (raw.fico_range_high || 684)) / 2;
+  const dti  = raw.dti || 20;
+  const delinq = raw.delinq_2yrs || 0;
+  const inq  = raw.inq_last_6mths || 0;
+  const revol = raw.revol_util || 40;
+
+  // Rough PD estimate
+  let pd = 0.10;
+  if (fico < 650)  pd += 0.15;
+  if (fico > 750)  pd -= 0.06;
+  if (dti > 30)    pd += 0.08;
+  if (delinq > 0)  pd += 0.06 * delinq;
+  if (inq > 2)     pd += 0.03 * inq;
+  if (revol > 80)  pd += 0.05;
+  pd = Math.max(0.01, Math.min(0.95, pd));
+
+  const BANDS = [
+    [0.00, 0.05, 'A', 'Very Low Risk',  '#22c55e'],
+    [0.05, 0.12, 'B', 'Low Risk',       '#84cc16'],
+    [0.12, 0.22, 'C', 'Medium Risk',    '#f59e0b'],
+    [0.22, 0.35, 'D', 'High Risk',      '#f97316'],
+    [0.35, 1.00, 'E', 'Very High Risk', '#ef4444'],
+  ];
+  const RECS = {
+    A: { decision: 'APPROVE',  decision_vn: 'PHÊ DUYỆT',             color: '#22c55e', reason: 'Hồ sơ có rủi ro rất thấp. Đáp ứng tốt tất cả tiêu chí.', action: 'Phê duyệt tự động.' },
+    B: { decision: 'APPROVE',  decision_vn: 'PHÊ DUYỆT CÓ THEO DÕI', color: '#84cc16', reason: 'Hồ sơ có rủi ro thấp. Phê duyệt nhưng theo dõi định kỳ.', action: 'Phê duyệt — ghi nhận các yếu tố SHAP.' },
+    C: { decision: 'REVIEW',   decision_vn: 'XEM XÉT THỦ CÔNG',      color: '#f59e0b', reason: 'Rủi ro trung bình. Cần cán bộ tín dụng xem xét thêm.', action: 'Chuyển xét duyệt thủ công.' },
+    D: { decision: 'DECLINE',  decision_vn: 'TỪ CHỐI (MỀM)',          color: '#f97316', reason: 'Rủi ro cao. Khuyến nghị từ chối hoặc yêu cầu bảo đảm bổ sung.', action: 'Từ chối hoặc yêu cầu tài sản thế chấp.' },
+    E: { decision: 'REJECT',   decision_vn: 'TỪ CHỐI',                color: '#ef4444', reason: 'Rủi ro rất cao. Từ chối tự động.', action: 'Từ chối tự động.' },
+  };
+
+  const band = BANDS.find(b => pd >= b[0] && pd < b[1]) || BANDS[4];
+  const score = Math.round(Math.max(300, Math.min(850, 850 - pd * 550)));
+  const rec = RECS[band[2]];
+
+  const increaseFactors = [];
+  const decreaseFactors = [];
+  if (dti > 25)   increaseFactors.push({ name: 'DTI cao', value: dti.toFixed(1) + '%' });
+  if (delinq > 0) increaseFactors.push({ name: 'Vi phạm 2 năm', value: delinq });
+  if (inq > 1)    increaseFactors.push({ name: 'Tra soát tín dụng', value: inq + ' lần' });
+  if (revol > 60) increaseFactors.push({ name: 'Sử dụng tín dụng cao', value: revol + '%' });
+  if (fico > 700) decreaseFactors.push({ name: 'FICO tốt', value: fico });
+  if ((raw.pct_tl_nvr_dlq || 95) > 90) decreaseFactors.push({ name: '% không vi phạm cao', value: (raw.pct_tl_nvr_dlq || 95) + '%' });
+  if ((raw.annual_inc || 0) > 60000) decreaseFactors.push({ name: 'Thu nhập ổn định', value: '$' + (raw.annual_inc||0).toLocaleString() });
+
+  return {
+    pd_pct: +(pd * 100).toFixed(2),
+    score, grade: band[2], grade_label: band[3], grade_color: band[4],
+    binary: pd >= 0.54 ? 1 : 0,
+    threshold: 54,
+    decision: rec.decision, decision_vn: rec.decision_vn,
+    decision_color: rec.color, reason: rec.reason, action: rec.action,
+    shap_increase: increaseFactors,
+    shap_decrease: decreaseFactors,
+    timestamp: new Date().toISOString(),
+    _demo: true,
+  };
+}
+
+// ── RENDER RESULT ─────────────────────────────────────────────────────────
+function renderResult(d) {
+  document.getElementById('result-empty').style.display = 'none';
+  document.getElementById('result-content').style.display = 'block';
+
+  // Score ring
+  const ring = document.getElementById('score-ring');
+  ring.style.borderColor = d.grade_color;
+  ring.style.color = d.grade_color;
+  document.getElementById('res-score').textContent = d.score;
+
+  // Grade
+  const pill = document.getElementById('res-grade-pill');
+  pill.textContent = `Grade ${d.grade} — ${d.grade_label}`;
+  pill.style.background = d.grade_color;
+
+  document.getElementById('res-grade-label').textContent = d.grade_label;
+  document.getElementById('res-pd').textContent = d.pd_pct + '%';
+  document.getElementById('res-thr').textContent = (d.threshold_pct ?? d.threshold ?? '—') + '%';
+  document.getElementById('res-binary').textContent = d.binary === 1 ? '1 (Risky)' : '0 (Safe)';
+  document.getElementById('res-binary').style.color = d.binary === 1 ? '#ef4444' : '#22c55e';
+
+  // Decision box
+  const db = document.getElementById('res-decision-box');
+  db.style.borderColor = d.decision_color;
+  db.style.color = d.decision_color;
+  document.getElementById('res-decision-vn').textContent = d.decision_vn;
+  document.getElementById('res-decision-en').textContent = d.decision;
+
+  // Reason
+  document.getElementById('res-reason').textContent = d.reason;
+  const ap = document.getElementById('res-action-pill');
+  ap.textContent = d.action;
+  ap.style.background = d.decision_color + '22';
+  ap.style.color = d.decision_color;
+
+  // SHAP increase
+  const inc = document.getElementById('shap-increase');
+  if (d.shap_increase && d.shap_increase.length > 0) {
+    const maxVal = Math.max(...d.shap_increase.map(x => parseFloat(x.value) || 1));
+    inc.innerHTML = d.shap_increase.map(f => {
+      const pct = Math.min(100, ((parseFloat(f.value) || 0.5) / maxVal) * 100);
+      return `<div class="shap-item">
+        <div class="shap-name">${f.name || f.feature || '—'}</div>
+        <div class="shap-bar-wrap"><div class="shap-bar" style="width:${pct}%;background:#ef4444aa"></div></div>
+        <div class="shap-val">${f.value !== undefined ? f.value : (f.shap_value || '').toFixed ? (f.shap_value||0).toFixed(3) : f.shap_value}</div>
+      </div>`;
+    }).join('');
+  } else {
+    inc.innerHTML = '<div style="color:var(--ink3);font-size:12px">Cần kết nối API để hiển thị SHAP.</div>';
+  }
+
+  // SHAP decrease
+  const dec = document.getElementById('shap-decrease');
+  if (d.shap_decrease && d.shap_decrease.length > 0) {
+    const maxVal = Math.max(...d.shap_decrease.map(x => parseFloat(x.value) || 1));
+    dec.innerHTML = d.shap_decrease.map(f => {
+      const pct = Math.min(100, ((parseFloat(f.value) || 0.5) / maxVal) * 100);
+      return `<div class="shap-item">
+        <div class="shap-name">${f.name || f.feature || '—'}</div>
+        <div class="shap-bar-wrap"><div class="shap-bar" style="width:${pct}%;background:#22c55eaa"></div></div>
+        <div class="shap-val">${f.value !== undefined ? f.value : (f.shap_value || '').toFixed ? (f.shap_value||0).toFixed(3) : f.shap_value}</div>
+      </div>`;
+    }).join('');
+  } else {
+    dec.innerHTML = '<div style="color:var(--ink3);font-size:12px">Cần kết nối API để hiển thị SHAP.</div>';
+  }
+
+  // Cache for dashboard
+  window._lastResult = d;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const res = await fetch(`${API}/dashboard`);
+    if (!res.ok) throw new Error('no api');
+    const d = await res.json();
+    renderDashboard(d);
+  } catch {
+    // Demo mode — build from session storage
+    toast('⚠ Dashboard trong demo mode');
+    renderDashboard(null);
+  }
+}
+
+function renderDashboard(d) {
+  const isEmpty = !d || d.total === 0;
+  document.getElementById('dash-empty').style.display = isEmpty ? 'block' : 'none';
+  document.getElementById('dash-content').style.display = isEmpty ? 'none' : 'block';
+  if (isEmpty) return;
+
+  document.getElementById('d-total').textContent = d.total;
+  document.getElementById('d-avg-pd').textContent = d.avg_pd + '%';
+  document.getElementById('d-avg-score').textContent = Math.round(d.avg_score);
+  document.getElementById('d-approve-rate').textContent = d.approve_rate + '%';
+  document.getElementById('d-reject-rate').textContent = d.reject_rate + '%';
+
+  // Grade bars
+  const grades = ['A','B','C','D','E'];
+  const colors = {'A':'#22c55e','B':'#84cc16','C':'#f59e0b','D':'#f97316','E':'#ef4444'};
+  const gradeData = d.grade_dist || {};
+  const maxG = Math.max(1, ...Object.values(gradeData).map(Number));
+  document.getElementById('dash-grade-bars').innerHTML = grades.map(g => {
+    const cnt = gradeData[g] || 0;
+    const pct = Math.round((cnt / maxG) * 100);
+    return `<div class="grade-row">
+      <div class="grade-letter" style="color:${colors[g]}">${g}</div>
+      <div class="grade-bar-wrap">
+        <div class="grade-bar" style="width:${pct}%;background:${colors[g]}">
+          ${cnt > 0 ? '<span>' + cnt + '</span>' : ''}
+        </div>
+      </div>
+      <div class="grade-count">${cnt}</div>
+    </div>`;
+  }).join('');
+
+  // Decision donut
+  const dd = d.decision_dist || {};
+  const total = d.total || 1;
+  const C = 2 * Math.PI * 30; // circumference
+  const approvePct = ((dd.APPROVE || 0) / total);
+  const reviewPct  = ((dd.REVIEW  || 0) / total);
+  const rejectPct  = (((dd.REJECT || 0) + (dd.DECLINE || 0)) / total);
+
+  let offset = 0;
+  function dashArray(pct, prev) {
+    const dash = pct * C;
+    return `${dash} ${C - dash}`;
+  }
+  // Simplified: just show concentric arcs
+  document.getElementById('donut-approve').setAttribute('stroke-dasharray', `${approvePct * C} ${C}`);
+  document.getElementById('donut-review').setAttribute('stroke-dasharray',  `${reviewPct  * C} ${C}`);
+  document.getElementById('donut-review').setAttribute('stroke-dashoffset', `${-approvePct * C}`);
+  document.getElementById('donut-reject').setAttribute('stroke-dasharray',  `${rejectPct  * C} ${C}`);
+  document.getElementById('donut-reject').setAttribute('stroke-dashoffset', `${-(approvePct + reviewPct) * C}`);
+
+  document.getElementById('dl-approve').textContent = `Approve: ${dd.APPROVE || 0}`;
+  document.getElementById('dl-review').textContent  = `Review: ${dd.REVIEW || 0}`;
+  document.getElementById('dl-decline').textContent = `Decline: ${dd.DECLINE || 0}`;
+  document.getElementById('dl-reject').textContent  = `Reject: ${dd.REJECT || 0}`;
+
+  // PD Sparkline
+  const pds = d.pd_series || [];
+  if (pds.length > 1) {
+    const W = 600, H = 80;
+    const minPD = Math.min(...pds), maxPD = Math.max(...pds);
+    const range = Math.max(0.01, maxPD - minPD);
+    const pts = pds.map((v, i) => {
+      const x = (i / (pds.length - 1)) * W;
+      const y = H - ((v - minPD) / range) * (H - 10) - 5;
+      return `${x},${y}`;
+    }).join(' ');
+    document.getElementById('pd-sparkline').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <polyline points="${pts}" fill="none" stroke="var(--accent2)" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>`;
+  }
+
+  // Recent table
+  const recent = d.recent || [];
+  document.getElementById('recent-tbody').innerHTML = recent.map((r, i) => {
+    const grade_colors = {A:'#22c55e',B:'#84cc16',C:'#f59e0b',D:'#f97316',E:'#ef4444'};
+    const dec_colors = {APPROVE:'#22c55e',REVIEW:'#f59e0b',DECLINE:'#f97316',REJECT:'#ef4444'};
+    return `<tr>
+      <td>${recent.length - i}</td>
+      <td>${new Date(r.ts).toLocaleTimeString('vi-VN')}</td>
+      <td>${(r.pd * 100).toFixed(1)}%</td>
+      <td>${r.score || '—'}</td>
+      <td style="color:${grade_colors[r.grade] || '#666'};font-weight:500">${r.grade}</td>
+      <td style="color:${dec_colors[r.decision] || '#666'};font-weight:500">${r.decision}</td>
+      <td>$${(r.loan_amnt || 0).toLocaleString()}</td>
+      <td>${r.purpose || '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
